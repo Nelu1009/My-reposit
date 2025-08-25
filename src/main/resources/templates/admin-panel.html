@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - Add Doctor</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        h1 { color: #0077b6; }
+        .form-container { background: white; padding: 20px; border-radius: 8px; max-width: 600px; display: none; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+        .toggle-form-btn, button {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .toggle-form-btn:hover, button:hover { background: #218838; }
+        .doctor-list { margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        th { background: #0077b6; color: white; }
+        .home-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background-color: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        .home-button:hover { background-color: #005f8a; }
+    </style>
+    <script>
+        function toggleForm() {
+            const form = document.querySelector('.form-container');
+            form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body>
+<button class="home-button" onclick="window.location.href='/home'">Home</button>
+<h1>Admin Panel - Adaugă medic</h1>
+<button class="toggle-form-btn" onclick="toggleForm()">Adaugă medic</button>
+<div class="form-container">
+    <form th:action="@{/admin-panel/add-doctor}" method="post">
+        <h2>Detalii utilizator</h2>
+        <div class="input-group">
+            <label>First Name</label>
+            <input type="text" name="firstName" required>
+        </div>
+        <div class="input-group">
+            <label>Last Name</label>
+            <input type="text" name="lastName" required>
+        </div>
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" name="username" required>
+        </div>
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <h2>Detalii medic</h2>
+        <div class="input-group">
+            <label>Specialization</label>
+            <input type="text" name="specialization" required>
+        </div>
+        <div class="input-group">
+            <label>Academic Achievements</label>
+            <textarea name="academicAchievements" rows="3"></textarea>
+        </div>
+        <div class="input-group">
+            <label>Phone Number</label>
+            <input type="text" name="phoneNumber" required>
+        </div>
+        <div class="input-group">
+            <label>Consultation Price</label>
+            <input type="number" name="consultationPrice" required>
+        </div>
+        <div class="input-group">
+            <label>Photo URL</label>
+            <input type="text" name="photoUrl" required>
+        </div>
+        <button type="submit" class="toggle-form-btn">Salvează medic</button>
+    </form>
+</div>
+<div class="doctor-list">
+    <h2>Lista medici existenți</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Specialization</th>
+            <th>Phone</th>
+            <th>Price</th>
+            <th>Acțiuni</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="doctor : ${doctors}">
+            <td th:text="${doctor.userId}"></td>
+            <td th:text="${doctor.fullName}"></td>
+            <td th:text="${doctor.email}"></td>
+            <td th:text="${doctor.specialization}"></td>
+            <td th:text="${doctor.phoneNumber}"></td>
+            <td th:text="${doctor.consultationPrice}"></td>
+            <td>
+                <form th:action="@{/admin-panel/delete-doctor}" method="post">
+                    <input type="hidden" name="userId" th:value="${doctor.userId}" />
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                        Delete
+                    </button>
+                </form>
+                <form th:action="@{/admin-panel/edit-doctor}" method="get" style="margin-top:5px;">
+                    <input type="hidden" name="userId" th:value="${doctor.userId}" />
+                    <button type="submit" style="background-color: #ffc107; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                        Edit
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

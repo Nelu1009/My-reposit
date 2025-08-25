@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Despre noi - Clinica Familiei</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; font-family:'Roboto', sans-serif; background:#f0f4f8; color:#333; line-height:1.6; }
+        header { background:#0077b6; color:white; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+        header h1 { margin:0; font-size:22px; }
+        nav a, nav span, nav form { color:white; margin:0 10px; text-decoration:none; font-weight:500; display:inline; }
+        nav span.phone { margin-left:15px; }
+        nav form { display:inline; margin:0; }
+        nav form button { background:none; border:none; color:white; cursor:pointer; font-weight:500; padding:0; }
+        .banner { background:url('/images/clinic-banner.png') center/cover no-repeat; height:400px; border-radius:0 0 12px 12px; }
+        .section { max-width:1200px; margin:40px auto; padding:40px 20px; border-radius:12px; background:white; }
+        h2 { color:#0077b6; margin-bottom:20px; text-align:left; }
+        p { margin-bottom:20px; text-align:left; }
+        .map-container { text-align:center; margin-top:30px; }
+        iframe { width:100%; max-width:600px; height:450px; border:0; border-radius:12px; }
+        footer { background:#003d5b; color:white; text-align:center; padding:20px; margin-top:40px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Clinica Familiei</h1>
+    <nav>
+        <a th:href="@{/home}">Acasă</a>
+        <a th:href="@{/doctors}">Medici</a>
+        <span class="phone">📞 068232323</span>
+        <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin-panel}">Admin Panel</a>
+        </span>
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/user/profile}">Profilul meu</a>
+        </span>
+        <form th:action="@{/auth/logout}" method="post" sec:authorize="isAuthenticated()" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" style="background:#ff4d4f; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:500; cursor:pointer;"
+                    onmouseover="this.style.background='#d9363e';"
+                    onmouseout="this.style.background='#ff4d4f';">
+                Logout
+            </button>
+        </form>
+    </nav>
+</header>
+<div class="banner"></div>
+<div class="section">
+    <h2>Despre noi</h2>
+    <p>Bine ați venit la Clinica Familiei! Suntem dedicați să oferim consultații de înaltă calitate, tratamente personalizate și recomandări precise pentru sănătatea dumneavoastră.</p>
+    <p>Fiecare pacient beneficiază de atenție și profesionalism, iar experiența noastră ne permite să oferim rețete și planuri de tratament eficiente pentru diverse afecțiuni.</p>
+    <p>Oferim servicii specializate: medicină de familie, pediatrie, cardiologie, dermatologie, ginecologie, endocrinologie și multe altele. Ne asigurăm că fiecare consultație este realizată cu grijă și responsabilitate.</p>
+    <p>Ne găsiți pe strada <strong>Ștefan Cel Mare 102, Chișinău</strong>. Mai jos puteți vedea locația exactă pe hartă:</p>
+    <div class="map-container">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2720.0826343725644!2d28.838265741286662!3d47.01898297126209!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c97c3ae4aff1f1%3A0x6437f47e2bfc1078!2zQnVsZXZhcmR1bCDImHRlZmFuIGNlbCBNYXJlIMiZaSBTZsOubnQgMTAyLCBDaGnImWluxIN1LCBNb2xkb3Zh!5e0!3m2!1sen!2s!4v1756040869096!5m2!1sen!2s" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+</div>
+<footer>
+    &copy; 2025 Clinica Familiei | Strada Ștefan Cel Mare 102 | Telefon: 068232323
+</footer>
+</body>
+</html>

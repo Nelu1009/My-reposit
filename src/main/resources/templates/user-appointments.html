@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Programările mele - Clinica Familiei</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; font-family:'Roboto', sans-serif; background:#a0e7ff; }
+        header { background:#0077b6; color:white; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+        header h1 { margin:0; font-size:22px; }
+        nav a, nav span, nav form { color:white; margin:0 10px; text-decoration:none; font-weight:500; display:inline; }
+        nav span.phone { margin-left:15px; }
+        nav form { display:inline; margin:0; }
+        .banner { background:#0077b6; height:10px; display:flex; justify-content:flex-start; align-items:center; padding:0 30px; gap:15px; border-radius:0 0 12px 12px; }
+        .section { max-width:1200px; margin:40px auto; padding:40px 20px; border-radius:12px; background:white; }
+        h2 { color:#0077b6; margin-bottom:20px; text-align:center; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        table th, table td { border:1px solid #ccc; padding:10px; text-align:left; }
+        table th { background:#0077b6; color:white; }
+        .btn { display:inline-block; padding:6px 12px; background:#0077b6; color:white; border-radius:6px; text-decoration:none; font-size:13px; cursor:pointer; margin-right:5px; }
+        .btn:hover { background:#005f86; }
+        .btn-cancel { background:#ff4d4f; }
+        .btn-cancel:hover { background:#d9363e; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Clinica Familiei</h1>
+    <nav>
+        <a th:href="@{/home}">Acasă</a>
+        <a th:href="@{/doctors}">Medici</a>
+        <span class="phone">📞 068232323</span>
+        <a th:href="@{/about-clinic}">Despre noi</a>
+
+        <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin-panel}">Admin Panel</a>
+        </span>
+
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/user/profile}">Profilul meu</a>
+        </span>
+
+        <form th:action="@{/auth/logout}" method="post" sec:authorize="isAuthenticated()" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit"
+                    style="background:#ff4d4f; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:500; cursor:pointer;"
+                    onmouseover="this.style.background='#d9363e';"
+                    onmouseout="this.style.background='#ff4d4f';">
+                Logout
+            </button>
+        </form>
+    </nav>
+</header>
+
+<div class="banner"></div>
+
+<div class="section">
+
+    <h2 th:text="${user.role == 'DOCTOR'} ? 'Programările mele (Doctor)' : 'Programările mele'">Programări</h2>
+
+    <div th:if="${user.role != 'DOCTOR'}">
+        <table>
+            <thead>
+            <tr>
+                <th>Data și Ora</th>
+                <th>Doctor</th>
+                <th>Motiv</th>
+                <th>Acțiuni</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="appt : ${appointments}">
+                <td th:text="|${#temporals.format(appt.schedule.date, 'yyyy-MM-dd')} ${#temporals.format(appt.schedule.startTime, 'HH:mm')}|"></td>
+                <td th:text="${appt.schedule.doctor.user.fullName}"></td>
+                <td th:text="${appt.reason}"></td>
+                <td>
+                    <a th:href="@{'/appointments/cancel/' + ${appt.id}}"
+                       class="btn btn-cancel"
+                       onclick="return confirm('Ești sigur că vrei să ștergi programarea?');">
+                        Anulează
+                    </a>
+                </td>
+            </tr>
+            <tr th:if="${appointments.isEmpty()}">
+                <td colspan="4" style="text-align:center;">Nu există programări.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${user.role == 'DOCTOR'}">
+        <div th:each="entry : ${schedulesByDate}">
+            <h3 th:text="${entry.key}">2025-08-25</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Ora</th>
+                    <th>Pacient</th>
+                    <th>Motiv</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="slot : ${entry.value}">
+                    <td th:text="${#temporals.format(slot.startTime, 'HH:mm')}"></td>
+                    <td th:text="${slot.appointment.user.email}">Pacient</td>
+                    <td th:text="${slot.appointment.reason}">Motiv</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:20px; text-align:center;">
+            <a th:href="@{/doctor/schedule/edit}" class="btn">Modifică program</a>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
