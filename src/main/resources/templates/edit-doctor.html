@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Doctor</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        h1 { color: #0077b6; }
+        .form-container { background: white; padding: 20px; border-radius: 8px; max-width: 600px; margin:auto; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+        button {
+            padding: 10px 20px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover { background: #005f8a; }
+        .home-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background-color: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        .home-button:hover { background-color: #005f8a; }
+    </style>
+</head>
+<body>
+
+<button class="home-button" onclick="window.location.href='/admin-panel'">Înapoi</button>
+
+<h1>Editează medic</h1>
+
+<div class="form-container">
+    <form th:action="@{/admin-panel/update-doctor}" method="post"
+          th:object="${doctorProfile}">
+
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{user.id}" />
+
+        <h2>Detalii utilizator</h2>
+        <div class="input-group">
+            <label>First Name</label>
+            <input type="text" th:field="*{user.firstName}" required>
+        </div>
+        <div class="input-group">
+            <label>Last Name</label>
+            <input type="text" th:field="*{user.lastName}" required>
+        </div>
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" th:field="*{user.username}" required>
+        </div>
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" th:field="*{user.email}" required>
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Lasă gol dacă nu vrei schimbare">
+        </div>
+
+        <h2>Detalii medic</h2>
+        <div class="input-group">
+            <label>Specialization</label>
+            <input type="text" th:field="*{specialization}" required>
+        </div>
+        <div class="input-group">
+            <label>Academic Achievements</label>
+            <textarea th:field="*{academicAchievements}" rows="3"></textarea>
+        </div>
+        <div class="input-group">
+            <label>Phone Number</label>
+            <input type="text" th:field="*{phoneNumber}" required>
+        </div>
+        <div class="input-group">
+            <label>Consultation Price</label>
+            <input type="number" th:field="*{consultationPrice}" required>
+        </div>
+        <div class="input-group">
+            <label>Photo URL</label>
+            <input type="text" th:field="*{photoUrl}" required>
+        </div>
+
+        <button type="submit">Salvează modificările</button>
+    </form>
+</div>
+
+</body>
+</html>

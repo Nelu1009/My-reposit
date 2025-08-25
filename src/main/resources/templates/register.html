@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; font-family:'Roboto', sans-serif; background:#F5F5F5; }
+        .container { display:flex; justify-content:center; align-items:center; height:100vh; }
+        .card { background:white; padding:40px; border-radius:12px; box-shadow:0 8px 16px rgba(0,0,0,0.2); width:350px; }
+        h2 { text-align:center; color:#1E88E5; }
+        .input-group { margin-bottom:20px; }
+        input { width:100%; padding:12px; border-radius:6px; border:1px solid #ccc; font-size:14px; }
+        button { width:100%; padding:12px; background:#1E88E5; color:white; font-size:16px; border:none; border-radius:6px; cursor:pointer; }
+        button:hover { background:#1565C0; }
+        .link { text-align:center; margin-top:10px; }
+        .link a { color:#1E88E5; text-decoration:none; }
+        .error { color:red; text-align:center; margin-bottom:10px; }
+        .success { color:green; text-align:center; margin-bottom:10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h2>Înregistrare</h2>
+        <div th:if="${success}" class="success" th:text="${success}"></div>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+        <form th:action="@{/auth/register-form}" method="post">
+            <div class="input-group">
+                <input type="text" name="firstName" placeholder="Prenume" required>
+            </div>
+            <div class="input-group">
+                <input type="text" name="lastName" placeholder="Nume" required>
+            </div>
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Nume utilizator" required>
+            </div>
+            <div class="input-group">
+                <input type="email" name="email" placeholder="Email" required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Parolă" required>
+            </div>
+            <button type="submit">Înregistrează-te</button>
+        </form>
+        <div class="link">
+            <a th:href="@{/auth/login}">Ai deja cont? Conectează-te</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

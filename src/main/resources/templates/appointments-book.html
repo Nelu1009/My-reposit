@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Dr. ' + ${doctor.fullName} + ' - Clinica Familiei'">Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; font-family:'Roboto', sans-serif; background:#a0e7ff; }
+        header { background:#0077b6; color:white; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+        header h1 { margin:0; font-size:22px; }
+        nav a, nav span, nav form { color:white; margin:0 10px; text-decoration:none; font-weight:500; display:inline; }
+        nav span.phone { margin-left:15px; }
+        nav form { display:inline; margin:0; }
+        nav form button { background:#ff4d4f; color:white; border:none; cursor:pointer; font-weight:500; padding:6px 12px; border-radius:6px; }
+        .banner { background:#0077b6; height:200px; display:flex; justify-content:center; align-items:center; color:white; font-size:28px; font-weight:500; }
+        .section { max-width:900px; margin:40px auto; padding:30px 20px; border-radius:12px; background:#f5f5f5; }
+        h2 { color:#0077b6; margin-bottom:20px; text-align:center; }
+        .doctor-info { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+        .doctor-info img { width:200px; height:200px; object-fit:cover; border-radius:12px; background:#e0e0e0; }
+        .doctor-details { max-width:500px; }
+        .doctor-details p { margin:6px 0; color:#333; }
+        .btn { display:inline-block; padding:8px 15px; background:#0077b6; color:white; border-radius:6px; text-decoration:none; font-size:14px; margin-top:10px; cursor:pointer; }
+        .availability { margin-top:30px; }
+        .availability h3 { text-align:center; color:#0077b6; margin-bottom:20px; }
+        .slots-table { width:100%; border-collapse:collapse; max-width:600px; margin:0 auto; }
+        .slots-table th, .slots-table td { padding:8px; border:1px solid #ccc; text-align:center; vertical-align:top; }
+        .slot { display:inline-block; padding:5px 8px; margin:2px; border-radius:4px; cursor:pointer; transition:0.3s; background:#90e0ef; font-size:13px; }
+        .slot.taken { background:#ff4d4f; cursor:not-allowed; color:white; }
+        .slot.selected { border:2px solid #0077b6; }
+        #bookingForm { max-width:600px; margin:20px auto; display:none; }
+        #bookingForm label { display:block; margin-top:10px; font-weight:500; }
+        #bookingForm textarea { width:100%; padding:6px; border-radius:6px; border:1px solid #ccc; margin-top:5px; }
+        footer { background:#003d5b; color:white; text-align:center; padding:20px; margin-top:40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Clinica Familiei</h1>
+    <nav>
+        <a th:href="@{/home}">Acasă</a>
+        <a th:href="@{/doctors}">Medici</a>
+        <a th:href="@{/about-clinic}">Despre noi</a>
+        <span class="phone">📞 068232323</span>
+
+        <span sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin-panel}">Admin Panel</a>
+        </span>
+
+        <span sec:authorize="isAuthenticated()">
+            <a th:href="@{/user/profile}">Profilul meu</a>
+        </span>
+        <form th:action="@{/auth/logout}" method="post" sec:authorize="isAuthenticated()">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+
+<div class="section">
+    <h2 th:text="'Dr. ' + ${doctor.fullName}">Doctor Name</h2>
+    <div class="doctor-info">
+        <img th:src="${doctor.photoUrl}" alt="Doctor Photo">
+        <div class="doctor-details">
+            <p><strong>Specializare:</strong> <span th:text="${doctor.specialization}">Specializare</span></p>
+            <p><strong>Realizări academice:</strong> <span th:text="${doctor.academicAchievements}">Realizări</span></p>
+            <p><strong>Telefon:</strong> <span th:text="${doctor.phoneNumber}">068xxxxxx</span></p>
+            <p><strong>Consultație:</strong> <span th:text="${doctor.consultationPrice} + ' MDL'">300 MDL</span></p>
+        </div>
+    </div>
+
+    <div class="availability">
+        <h3>Program disponibil</h3>
+        <table class="slots-table">
+            <thead>
+            <tr>
+                <th>Data</th>
+                <th>Ore disponibile</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${slotsByDate}">
+                <td th:text="${entry.key}">2025-08-23</td>
+                <td>
+                        <span th:each="slot : ${entry.value}"
+                              class="slot"
+                              th:classappend="${slot.taken} ? 'taken' : ''"
+                              th:text="${#strings.substring(slot.time.toString(),0,5)}"
+                              th:attr="data-date=${entry.key}, data-time=${#strings.substring(slot.time.toString(),0,5)}">
+                        </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/appointments/book}" method="post" id="bookingForm">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <input type="hidden" name="doctorId" th:value="${doctor.Id}" />
+        <input type="hidden" name="date" id="selectedDate" />
+        <input type="hidden" name="time" id="selectedTime" />
+
+        <label for="reason">Motivul programării:</label>
+        <textarea id="reason" name="reason" rows="3" placeholder="Scrie motivul..."></textarea>
+
+        <button type="submit" class="btn">Programează-te</button>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    const bookingForm = document.getElementById('bookingForm');
+    document.querySelectorAll('.slot').forEach(slot => {
+        slot.addEventListener('click', () => {
+            if(slot.classList.contains('taken')) return;
+
+            document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+            slot.classList.add('selected');
+
+            document.getElementById('selectedDate').value = slot.getAttribute('data-date');
+            document.getElementById('selectedTime').value = slot.getAttribute('data-time');
+
+            bookingForm.style.display = 'block';
+        });
+    });
+</script>
+
+<footer>
+    &copy; 2025 Clinica Familiei | Telefon: 068232323
+</footer>
+</body>
+</html>
